@@ -14,9 +14,8 @@ import com.jeongbj.glim.book.repository.SearchCacheRepository
 import com.jeongbj.glim.book.repository.SearchRankRepository
 import com.jeongbj.glim.common.extention.toPagingResult
 import com.jeongbj.glim.common.response.PagingResult
-import com.jeongbj.glim.external.aladin.service.AladinService
-import com.jeongbj.glim.external.aladin.type.ItemListQueryType
-import com.jeongbj.glim.external.aladin.type.ItemSearchQueryType
+import com.jeongbj.glim.external.yes24.service.Yes24Service
+import com.jeongbj.glim.external.yes24.type.Yes24ItemListType
 import com.jeongbj.glim.like.repository.LikeRepository
 import com.jeongbj.glim.quote.mapper.toQuoteRankResponse
 import com.jeongbj.glim.quote.repository.QuoteRankingRepository
@@ -35,29 +34,28 @@ class BookService(
     private val quoteRepository: QuoteRepository,
     private val quoteRankingRepository: QuoteRankingRepository,
     private val itemListCacheRepository: ItemListCacheRepository,
-    private val aladinService: AladinService,
+    private val yes24Service: Yes24Service,
 ) {
 
-    fun searchBook(query: String, queryType: ItemSearchQueryType, pageable: Pageable)
+    fun searchBook(query: String, category: String, pageable: Pageable)
     : PagingResult<BookResponse> {
-        searchCacheRepository.get(query, queryType)?.let { cached ->
+        searchCacheRepository.get(query, category)?.let { cached ->
             increaseRank(query)
             return cached.toPagingResult(pageable)
         }
 
-        val aladinBooks = aladinService.getAladinItemSearch(query, queryType)
+        val yes24Books = yes24Service.search(query, category)
             .map { it.toEntity() }
-        saveNewBooks(aladinBooks)
-        val response = aladinBooks.map { it.toResponse() }
-        searchCacheRepository.save(query, queryType, response)
+        saveNewBooks(yes24Books)
+        val response = yes24Books.map { it.toResponse() }
+        searchCacheRepository.save(query, category, response)
         increaseRank(query)
         return response.toPagingResult(pageable)
     }
 
     fun getHomeItemList(): BookItemListResponse {
-        val bestSeller = getItemList(ItemListQueryType.BEST_SELLER)
-        val editorChoice = getItemList(ItemListQueryType.EDITOR_CHOICE)
-        val newSpecial = getItemList(ItemListQueryType.NEW_SPECIAL)
+        val bestSeller = getItemList(Yes24ItemListType.BEST_SELLER)
+        val newSpecial = getItemList(Yes24ItemListType.NEW_PRODUCTS)
         val quotesSeq = quoteRankingRepository.getTop20()
         val quotes = quoteRepository.findAllById(quotesSeq).map {
             it.toQuoteRankResponse()
@@ -66,7 +64,7 @@ class BookService(
 
         return BookItemListResponse(
             bestSeller = bestSeller,
-            editorChoice = editorChoice,
+            editorChoice = emptyList(),
             newSpecial = newSpecial,
             todayQuotes = quotes,
         )
@@ -78,8 +76,8 @@ class BookService(
 
     fun searchBookByIsbn13(isbn13: String, userSeq: Long): BookDetailResponse? {
         val book = bookRepository.findByIsbn13(isbn13)?: run {
-            val newBook = aladinService.getAladinItemLookUp(isbn13)?: return null
-            bookRepository.save(newBook.toEntity())
+            val newBook = yes24Service.findByIsbn13(isbn13)?.toEntity() ?: return null
+            bookRepository.save(newBook)
         }
         val likeQuoteSet = likeRepository.findLikedQuoteIds(userSeq, book.bookSeq)
             .toSet()
@@ -105,11 +103,11 @@ class BookService(
         searchRankRepository.increase(query)
     }
 
-    private fun getItemList(type: ItemListQueryType): List<BookResponse> {
+    private fun getItemList(type: Yes24ItemListType): List<BookResponse> {
         itemListCacheRepository.get(type)?.let {
             return it
         }
-        val newBooks = aladinService.getAladinItemList(type)
+        val newBooks = yes24Service.getItemList(type)
         val entities = newBooks.map { it.toEntity() }
         saveNewBooks(entities)
         val response = entities.map { it.toResponse() }

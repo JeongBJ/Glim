@@ -22,7 +22,7 @@ class BookController(
             request.page,
             request.size
         )
-        val data = bookService.searchBook(request.query, request.queryType, pageable)
+        val data = bookService.searchBook(request.query, request.category, pageable)
         return ResponseEntity.ok(BaseResponse.success(data, "책 정보 조회 성공"))
     }
 

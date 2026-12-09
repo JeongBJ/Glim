@@ -1,7 +1,7 @@
 package com.jeongbj.glim.book.repository
 
 import com.jeongbj.glim.book.dto.BookResponse
-import com.jeongbj.glim.external.aladin.type.ItemListQueryType
+import com.jeongbj.glim.external.yes24.type.Yes24ItemListType
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Repository
 import tools.jackson.databind.ObjectMapper
@@ -13,12 +13,12 @@ class ItemListCacheRepository (
     private val redisTemplate: StringRedisTemplate,
     private val objectMapper: ObjectMapper
 ) {
-    fun get(queryType: ItemListQueryType): List<BookResponse>? {
+    fun get(queryType: Yes24ItemListType): List<BookResponse>? {
         val value = redisTemplate.opsForValue().get(getKey(queryType)) ?: return null
         return objectMapper.readValue(value)
     }
 
-    fun save(queryType: ItemListQueryType, value: List<BookResponse>) {
+    fun save(queryType: Yes24ItemListType, value: List<BookResponse>) {
         redisTemplate.opsForValue().set(
             getKey(queryType),
             objectMapper.writeValueAsString(value),
@@ -27,12 +27,12 @@ class ItemListCacheRepository (
     }
 
     fun clear() {
-        ItemListQueryType.entries.forEach {
+        Yes24ItemListType.entries.forEach {
             redisTemplate.delete(getKey(it))
         }
     }
 
-    private fun getKey(queryType: ItemListQueryType)
+    private fun getKey(queryType: Yes24ItemListType)
             : String {
         return "book:item:${queryType.value}"
     }

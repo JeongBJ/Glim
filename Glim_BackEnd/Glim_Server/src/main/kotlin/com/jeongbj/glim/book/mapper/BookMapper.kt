@@ -3,7 +3,7 @@ package com.jeongbj.glim.book.mapper
 import com.jeongbj.glim.book.dto.BookDetailResponse
 import com.jeongbj.glim.book.dto.BookResponse
 import com.jeongbj.glim.book.entity.Book
-import com.jeongbj.glim.external.aladin.dto.response.AladinItemResponse
+import com.jeongbj.glim.external.yes24.dto.Yes24Item
 import com.jeongbj.glim.quote.dto.QuoteBookResponse
 import com.jeongbj.glim.quote.entity.Quote
 import com.jeongbj.glim.quote.mapper.toSummaryResponse
@@ -24,19 +24,19 @@ fun Book.toResponse(): BookResponse {
     )
 }
 
-fun AladinItemResponse.toEntity(): Book {
+fun Yes24Item.toEntity(): Book {
     return Book(
         title = title,
         linkUrl = linkUrl,
-        coverUrl = coverUrl.replace("coversum", "cover"),
+        coverUrl = coverUrl,
         author = author,
         translator = translator,
         isbn13 = isbn13,
         description = description,
         pubDate = LocalDate.parse(pubDate),
         priceSales = priceSales,
-        categoryId = categoryId,
-        categoryName = categoryName,
+        categoryId = 1,
+        categoryName = goodsType ?: "국내도서",
         publisher = publisher
     )
 }

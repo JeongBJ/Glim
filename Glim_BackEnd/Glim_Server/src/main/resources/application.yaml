@@ -41,6 +41,11 @@ aladin:
   output: JS
   version: 20131101
 
+yes24:
+  base-url: https://apis.yes24.com/v1
+  api-key: ENC(zoHCk1/r6IiLPflfdHYl12ihkdh+d1YFqbmnVE+/3LvJC7/lgDputpJsyCkCuLNCsruYJgUGU2VO1StpQ3ZlY9HiQ87SX7k4yUOjdXuMHoKJccW+rd10MvS+BKoz2AZs)
+  category-id: "001"
+
 pollination:
   base-url: https://gen.pollinations.ai/image
   key: ENC(GTYetLWNepVE2SNnS6YwbG6URRXFyjazKvfxMMA1YSGFQrVEJ/NcCw6hfB0n7kOeAMFhz280/brJPK8Mtv3xwwugag+YOGD0ubC6/Gi67Pg=)

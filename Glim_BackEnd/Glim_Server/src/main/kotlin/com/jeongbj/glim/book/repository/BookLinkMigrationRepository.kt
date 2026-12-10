@@ -22,4 +22,17 @@ class BookLinkMigrationRepository(
             statement.setLong(3, entry.key)
         }
     }
+
+    @Transactional
+    fun deleteBooks(bookSeqs: List<Long>) {
+        if (bookSeqs.isEmpty()) return
+
+        jdbcTemplate.batchUpdate(
+            "DELETE FROM t_book WHERE book_seq = ?",
+            bookSeqs,
+            bookSeqs.size
+        ) { statement, bookSeq ->
+            statement.setLong(1, bookSeq)
+        }
+    }
 }

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository
 @Repository
 interface QuoteRepository : JpaRepository<Quote, Long> {
     fun findByBookBookSeqOrderByNumLikesDescNumViewsDesc(bookSeq: Long): List<Quote>
+    fun existsByBookBookSeq(bookSeq: Long): Boolean
 
     @Modifying
     @Query(

@@ -3,6 +3,8 @@ package com.jeongbj.glim.book.scheduler
 import com.jeongbj.glim.book.repository.BookLinkMigrationRepository
 import com.jeongbj.glim.book.repository.BookRepository
 import com.jeongbj.glim.external.yes24.service.Yes24Service
+import com.jeongbj.glim.quote.repository.QuoteRepository
+import feign.FeignException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
@@ -15,7 +17,8 @@ import org.springframework.stereotype.Component
 class Yes24BookLinkMigrationRunner(
     private val bookRepository: BookRepository,
     private val migrationRepository: BookLinkMigrationRepository,
-    private val yes24Service: Yes24Service
+    private val yes24Service: Yes24Service,
+    private val quoteRepository: QuoteRepository
 ) : ApplicationRunner {
     private val logger = KotlinLogging.logger {}
 
@@ -24,6 +27,8 @@ class Yes24BookLinkMigrationRunner(
         var scanned = 0
         var updated = 0
         var skipped = 0
+        var deleted = 0
+        var notFoundWithQuotes = 0
         var firstRequest = true
 
         while (true) {
@@ -34,6 +39,7 @@ class Yes24BookLinkMigrationRunner(
             if (books.isEmpty()) break
 
             val newUrls = linkedMapOf<Long, Pair<String, String>>()
+            val booksToDelete = mutableListOf<Long>()
             books.forEach { book ->
                 lastBookSeq = book.bookSeq
                 scanned++
@@ -50,6 +56,15 @@ class Yes24BookLinkMigrationRunner(
                         skipped++
                         logger.warn { "No usable YES24 link or cover for bookSeq=${book.bookSeq}, isbn13=${book.isbn13}" }
                     }
+                } catch (e: FeignException.NotFound) {
+                    if (quoteRepository.existsByBookBookSeq(book.bookSeq)) {
+                        notFoundWithQuotes++
+                        logger.warn {
+                            "YES24 returned 404; keeping book with quotes: bookSeq=${book.bookSeq}, isbn13=${book.isbn13}"
+                        }
+                    } else {
+                        booksToDelete += book.bookSeq
+                    }
                 } catch (e: Exception) {
                     skipped++
                     logger.warn(e) { "YES24 lookup failed for bookSeq=${book.bookSeq}, isbn13=${book.isbn13}" }
@@ -57,11 +72,19 @@ class Yes24BookLinkMigrationRunner(
             }
 
             migrationRepository.updateLinksAndCovers(newUrls)
+            migrationRepository.deleteBooks(booksToDelete)
             updated += newUrls.size
-            logger.info { "YES24 link and cover migration batch saved: scanned=$scanned, updated=$updated, skipped=$skipped" }
+            deleted += booksToDelete.size
+            logger.info {
+                "YES24 link/cover migration batch saved: scanned=$scanned, updated=$updated, deleted=$deleted, " +
+                    "notFoundWithQuotes=$notFoundWithQuotes, skipped=$skipped"
+            }
         }
 
-        logger.info { "YES24 link and cover migration completed: scanned=$scanned, updated=$updated, skipped=$skipped" }
+        logger.info {
+            "YES24 link/cover migration completed: scanned=$scanned, updated=$updated, deleted=$deleted, " +
+                "notFoundWithQuotes=$notFoundWithQuotes, skipped=$skipped"
+        }
     }
 
     private fun isYes24Url(url: String?): Boolean =

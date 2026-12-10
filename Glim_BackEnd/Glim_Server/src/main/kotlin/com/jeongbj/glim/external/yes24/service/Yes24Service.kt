@@ -3,6 +3,7 @@ package com.jeongbj.glim.external.yes24.service
 import com.jeongbj.glim.external.yes24.client.Yes24Client
 import com.jeongbj.glim.external.yes24.config.Yes24Properties
 import com.jeongbj.glim.external.yes24.dto.Yes24Item
+import com.jeongbj.glim.external.yes24.dto.Yes24Response
 import com.jeongbj.glim.external.yes24.type.Yes24ItemListType
 import org.springframework.stereotype.Service
 
@@ -24,7 +25,7 @@ class Yes24Service(
             yes24Client.newProducts(properties.categoryId, page = 1, pageSize = 100).items()
     }
 
-    private fun com.jeongbj.glim.external.yes24.dto.Yes24Response.items(): List<Yes24Item> {
+    private fun Yes24Response.items(): List<Yes24Item> {
         check(success) { "YES24 API error ($errorCode): $message" }
         return data?.items.orEmpty()
     }

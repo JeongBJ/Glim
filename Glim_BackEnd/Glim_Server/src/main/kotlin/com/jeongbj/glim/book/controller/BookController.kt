@@ -29,7 +29,11 @@ class BookController(
     @GetMapping("/search/{isbn13}")
     fun searchBookByIsbn13(@AuthenticationPrincipal userSeq: Long, @PathVariable isbn13: String)
     : ResponseEntity<BaseResponse<BookDetailResponse?>> {
-        val data = bookService.searchBookByIsbn13(isbn13, userSeq)
+        val data = runCatching {
+            bookService.searchBookByIsbn13(isbn13, userSeq)
+        }.onFailure {
+            println(it)
+        }.getOrNull()
         return ResponseEntity.ok(BaseResponse.success(data, "성공"))
     }
 

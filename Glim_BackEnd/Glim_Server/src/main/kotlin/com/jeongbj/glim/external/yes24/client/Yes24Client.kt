@@ -1,11 +1,12 @@
 package com.jeongbj.glim.external.yes24.client
 
 import com.jeongbj.glim.external.yes24.dto.Yes24Response
+import com.jeongbj.glim.external.yes24.config.Yes24FeignConfiguration
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 
-@FeignClient(name = "yes24Client", url = "\${yes24.base-url}")
+@FeignClient(name = "yes24Client", url = "\${yes24.base-url}", configuration = [Yes24FeignConfiguration::class])
 interface Yes24Client {
     @GetMapping("/goods/itemList")
     fun itemList(

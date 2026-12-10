@@ -25,10 +25,13 @@ data class Yes24Item(
     @JsonProperty("salePrice") val priceSales: Int,
     @JsonProperty("publishDate") val pubDate: String,
     @JsonProperty("cover") val coverUrl: String,
-    @JsonProperty("link") val linkUrl: String,
+    @JsonProperty("link") val originalLinkUrl: String,
+    @JsonProperty("addOnLink") val addOnLink: String? = null,
     val goodsType: String? = null,
     val contentDetail: Yes24ContentDetail? = null
 ) {
+    val linkUrl: String
+        get() = addOnLink?.takeIf { it.isNotBlank() } ?: originalLinkUrl
     val description: String? get() = contentDetail?.bookIntroduction
     val translator: String? get() = null
 }

@@ -1,5 +1,6 @@
 package com.jeongbj.glim.external.aladin.client
 
+import com.jeongbj.glim.external.aladin.config.AladinFeignConfiguration
 import com.jeongbj.glim.external.aladin.dto.request.AladinItemListRequest
 import com.jeongbj.glim.external.aladin.dto.request.AladinItemLookUpRequest
 import com.jeongbj.glim.external.aladin.dto.request.AladinItemSearchRequest
@@ -8,24 +9,14 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.web.bind.annotation.GetMapping
 
-@FeignClient(
-    name = "aladinClient",
-    url = $$"${aladin.base-url}"
-)
+@FeignClient(name = "aladinClient", url = "\${aladin.base-url}", configuration = [AladinFeignConfiguration::class])
 interface AladinClient {
-
     @GetMapping("/ttb/api/ItemList.aspx")
-    fun aladinItemList(
-        @SpringQueryMap request: AladinItemListRequest
-    ): AladinResponse
+    fun aladinItemList(@SpringQueryMap request: AladinItemListRequest): AladinResponse
 
     @GetMapping("/ttb/api/ItemSearch.aspx")
-    fun aladinItemSearch(
-        @SpringQueryMap request: AladinItemSearchRequest
-    ): AladinResponse
+    fun aladinItemSearch(@SpringQueryMap request: AladinItemSearchRequest): AladinResponse
 
     @GetMapping("/ttb/api/ItemLookUp.aspx")
-    fun aladinItemLookUp(
-        @SpringQueryMap request: AladinItemLookUpRequest
-    ): AladinResponse
+    fun aladinItemLookUp(@SpringQueryMap request: AladinItemLookUpRequest): AladinResponse
 }

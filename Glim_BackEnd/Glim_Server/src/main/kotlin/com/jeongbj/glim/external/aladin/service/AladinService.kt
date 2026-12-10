@@ -8,20 +8,13 @@ import com.jeongbj.glim.external.aladin.type.ItemSearchQueryType
 import org.springframework.stereotype.Service
 
 @Service
-class AladinService(
-    private val aladinClient: AladinClient
-) {
-
+class AladinService(private val aladinClient: AladinClient) {
     fun getAladinItemList(queryType: ItemListQueryType): List<AladinItemResponse> =
         aladinClient.aladinItemList(queryType.toRequest()).item
 
     fun getAladinItemSearch(query: String, queryType: ItemSearchQueryType): List<AladinItemResponse> =
         aladinClient.aladinItemSearch(queryType.toRequest(query)).item
 
-    fun getAladinItemLookUp(isbn13: String): AladinItemResponse? {
-        return aladinClient.aladinItemLookUp(
-            AladinItemLookUpRequest(itemId = isbn13)
-        ).item
-            .firstOrNull()
-    }
+    fun getAladinItemLookUp(isbn13: String): AladinItemResponse? =
+        aladinClient.aladinItemLookUp(AladinItemLookUpRequest(itemId = isbn13)).item.firstOrNull()
 }

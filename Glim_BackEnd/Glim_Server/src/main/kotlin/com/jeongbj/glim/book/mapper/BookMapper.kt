@@ -8,6 +8,7 @@ import com.jeongbj.glim.quote.dto.QuoteBookResponse
 import com.jeongbj.glim.quote.entity.Quote
 import com.jeongbj.glim.quote.mapper.toSummaryResponse
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 fun Book.toResponse(): BookResponse {
     return BookResponse(
@@ -33,13 +34,20 @@ fun Yes24Item.toEntity(): Book {
         translator = translator,
         isbn13 = isbn13,
         description = description,
-        pubDate = LocalDate.parse(pubDate),
+        pubDate = pubDate.toBookPublishDate(),
         priceSales = priceSales,
         categoryId = 1,
         categoryName = goodsType ?: "국내도서",
         publisher = publisher
     )
 }
+
+private fun String.toBookPublishDate(): LocalDate =
+    if (matches(Regex("\\d{8}"))) {
+        LocalDate.parse(this, DateTimeFormatter.BASIC_ISO_DATE)
+    } else {
+        LocalDate.parse(this, DateTimeFormatter.ISO_LOCAL_DATE)
+    }
 
 fun Book.toQuoteResponse(): QuoteBookResponse =
     QuoteBookResponse(

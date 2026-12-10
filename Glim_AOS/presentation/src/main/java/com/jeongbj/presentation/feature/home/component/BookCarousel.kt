@@ -49,7 +49,17 @@ fun BookCarousel(
     books: List<Book> = listOf(),
     onBookClick: (String) -> Unit,
 ) {
-    if (books.isEmpty()) return
+    if (books.isEmpty()) {
+        Text(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 24.dp)
+            ,
+            text = "목록이 비어있어요.",
+            textAlign = TextAlign.Center
+        )
+        return
+    }
 
     val cardWidth = 140.dp
     val containerWidth = with(LocalDensity.current) {

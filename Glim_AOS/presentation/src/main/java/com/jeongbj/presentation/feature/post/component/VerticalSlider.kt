@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderDefaults.colors
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,17 +21,23 @@ import androidx.compose.ui.unit.dp
 import com.jeongbj.presentation.feature.post.PostAction
 import com.jeongbj.presentation.feature.post.PostState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VerticalSlider(
     state: PostState,
     onAction: (PostAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Slider(
+    val sliderState = rememberSliderState(
         value = state.backgroundImageAlpha,
-        onValueChange = { onAction(PostAction.OnVerticalSliderValueChanged(it)) },
-        valueRange = 0.1f..1f,
+        trackRange = 0.1f..1f,
+    )
+
+    Slider(
+        state = sliderState,
+        onValueChange = { value ->
+            sliderState.value = value
+            onAction(PostAction.OnVerticalSliderValueChanged(value))
+        },
         thumb = {
             Box(
                 modifier = Modifier

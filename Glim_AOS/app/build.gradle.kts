@@ -11,7 +11,9 @@ plugins {
 android {
     namespace = "com.jeongbj.glim"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -93,6 +95,7 @@ dependencies {
 
     implementation(libs.hilt)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
     implementation(libs.hilt.navigation)
 
     implementation(libs.timber)

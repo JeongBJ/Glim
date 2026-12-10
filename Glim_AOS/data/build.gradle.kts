@@ -8,9 +8,10 @@ plugins {
 android {
     namespace = "com.jeongbj.data"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
-
     defaultConfig {
         minSdk = 26
 
@@ -49,6 +50,7 @@ dependencies {
 
     implementation(libs.hilt)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.gson)
